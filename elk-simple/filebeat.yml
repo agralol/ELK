@@ -1,0 +1,27 @@
+filebeat.inputs:
+- type: filestream
+  enabled: true
+  id: "nginx-access-log"
+  paths:
+    - /var/log/nginx/access.log
+  
+grok:
+  when.contains:
+    host.name: ${HOSTNAME}
+  match:
+    log_message: ["%{COMBINEDAPACHELOG}"]
+
+pipeline:
+  processors:
+    - date:
+        field: "@timestamp"
+        target: "@timestamp"
+        formats:
+          - "dd/MMM/yyyy:HH:mm:ss Z"
+
+output.elasticsearch:
+  hosts: ["http://es:9200"]
+  index: "nginx-logs-%{+yyyy.MM.dd}"
+
+setup.template.name: "nginx-logs"
+setup.template.pattern: "nginx-logs-*"
